@@ -1,0 +1,170 @@
+/* Portfolio – Rishabh Saini. Uses cascade layers, @property, container queries,
+   :has(), color-mix(), native nesting and scroll-driven animations (with fallbacks). */
+@layer reset, tokens, layout, components, effects;
+
+@property --angle{syntax:"<angle>";inherits:false;initial-value:0deg}
+
+.hero-grid{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:28px;
+}
+.avatar{
+  order:-1;                      /* photo goes above the text */
+  inline-size:clamp(150px,22vw,220px);
+  aspect-ratio:1;
+  object-fit:cover;
+  border-radius:50%;
+  border:4px solid var(--sun);
+  box-shadow:0 0 0 10px rgb(255 255 255 / .08), 0 20px 50px rgb(0 0 0 / .4);
+}
+.hero-text .lead{margin-inline:auto}
+.hero-text .cta{justify-content:center}
+
+@layer reset{
+  *,*::before,*::after{box-sizing:border-box}
+  body,h1,h2,h3,p,ul{margin:0}
+  ul{padding:0}
+  img,svg{display:block;max-inline-size:100%}
+  html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px);accent-color:var(--sun)}
+  ::selection{background:var(--sun);color:#1b1305}
+}
+
+@layer tokens{
+  :root{
+    --bg:#f1f5f8;--surface:#fff;--ink:#12202b;--muted:#51626f;--line:#d5dee5;
+    --glacier:#1f6fa3;--pine:#2b6150;--sun:#e9a23b;--night:#0e1b26;
+    --chip:color-mix(in oklab,var(--glacier) 11%,var(--surface));
+    --shadow:0 12px 34px color-mix(in oklab,var(--night) 16%,transparent);
+    --r:14px;
+    padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#0c151d;--surface:#15222d;--ink:#eaf0f4;--muted:#9db0bc;--line:#26394a;
+    --glacier:#6bb3e0;--pine:#7fc9b0;--night:#08111a;--shadow:0 12px 34px rgb(0 0 0/.45);color-scheme:dark}}
+  :root[data-theme="dark"]{
+    --bg:#0c151d;--surface:#15222d;--ink:#eaf0f4;--muted:#9db0bc;--line:#26394a;
+    --glacier:#6bb3e0;--pine:#7fc9b0;--night:#08111a;--shadow:0 12px 34px rgb(0 0 0/.45);color-scheme:dark}
+}
+
+@layer layout{
+  body{background:var(--bg);color:var(--ink);font:400 clamp(16px,.35vw + 15px,18px)/1.65 "IBM Plex Sans",system-ui,sans-serif}
+  h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;text-wrap:balance}
+  p,li{text-wrap:pretty}
+  a{color:var(--glacier)}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+  .wrap{max-inline-size:1000px;margin-inline:auto;padding-inline:24px}
+  main section{padding-block-start:clamp(56px,9vw,96px);container-type:inline-size}
+  .head{margin-block-end:34px;max-inline-size:36em;
+    h2{font-size:clamp(2rem,5vw,2.9rem);letter-spacing:-.02em}
+    h2::after{content:"";display:block;inline-size:56px;block-size:4px;margin-block-start:14px;border-radius:4px;background:linear-gradient(90deg,var(--sun),var(--glacier))}
+    p{color:var(--muted);margin-block-start:10px}}
+  .tl{display:grid;gap:22px}
+  .skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:18px}
+  .card.wide{grid-column:1/-1}
+  .certs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px;list-style:none}
+  .edu{display:grid;gap:12px}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:16px;list-style:none;margin-block-start:-48px;position:relative;z-index:3}
+  footer{margin-block-start:96px;padding-block:72px 56px;color:#fff;background:radial-gradient(700px 300px at 85% 0,rgb(233 162 59/.22),transparent 70%),linear-gradient(180deg,#0e1b26,#0a1620);
+    h2{font-size:clamp(2rem,6vw,3.4rem);margin-block-end:14px}
+    p{color:#c9d6df;max-inline-size:30em;margin-block-end:24px}}
+}
+
+@layer components{
+  /* top bar: frosted glass */
+  body::before{content:"";position:fixed;inset:0 0 auto;block-size:env(safe-area-inset-top,0px);background:rgb(14 27 38/.92);z-index:10}
+  .bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:rgb(14 27 38/.72);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border-block-end:1px solid rgb(255 255 255/.1);
+    .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;block-size:58px}
+    nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+    nav a{color:#c9d6df;text-decoration:none;font-size:.95rem;font-weight:500;padding:6px 12px;border-radius:99px;white-space:nowrap;transition:background .2s,color .2s;
+      &:hover,&.active{background:rgb(255 255 255/.14);color:#fff}}}
+  .logo{font:800 1.15rem "Bricolage Grotesque",sans-serif;color:#fff;text-decoration:none}
+  .tools{display:flex;align-items:center;gap:8px;min-inline-size:0}
+  .toggle{flex:none;inline-size:38px;block-size:38px;border-radius:50%;border:1px solid rgb(255 255 255/.25);background:rgb(255 255 255/.08);color:#fff;font-size:1.05rem;cursor:pointer;transition:rotate .4s,background .2s;
+    &:hover{background:rgb(255 255 255/.2);rotate:180deg}}
+
+  /* hero */
+  .hero{position:relative;overflow:hidden;color:#fff;padding-block-start:clamp(56px,9vw,92px);
+    background:radial-gradient(900px 420px at 75% 78%,rgb(233 162 59/.4),transparent 70%),radial-gradient(600px 300px at 15% 10%,rgb(107 179 224/.18),transparent 70%),linear-gradient(180deg,#0a1620,#16405c);
+    &::after{content:"";position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;pointer-events:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+    .wrap{position:relative;z-index:2}
+    h1{font-size:clamp(3.2rem,11vw,7rem);font-weight:800;letter-spacing:-.035em;margin-block-start:22px;background:linear-gradient(180deg,#fff 30%,#9fc6e2);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .role{font:700 clamp(1.3rem,3.6vw,2rem) "Bricolage Grotesque",sans-serif;color:var(--sun);margin-block-start:10px}
+    .lead{max-inline-size:33em;font-size:1.15rem;color:#c9d6df;margin-block-start:18px}}
+  .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid rgb(255 255 255/.25);border-radius:99px;font-size:.92rem;background:rgb(255 255 255/.08);backdrop-filter:blur(8px);
+    i{inline-size:8px;block-size:8px;border-radius:50%;background:#5ee0a0;box-shadow:0 0 0 0 rgb(94 224 160/.6);animation:ping 2.4s infinite}}
+  .peaks{inline-size:100%;block-size:auto;margin-block-start:-30px;position:relative;z-index:1}
+  .cta{display:flex;gap:12px;flex-wrap:wrap;margin-block-start:30px}
+  .btn{display:inline-block;padding:13px 24px;border-radius:99px;font-weight:500;text-decoration:none;border:2px solid rgb(255 255 255/.4);color:#fff;transition:translate .2s,background .2s,box-shadow .2s;
+    &:hover{background:rgb(255 255 255/.14);translate:0 -2px}
+    &.primary{background:var(--sun);border-color:var(--sun);color:#1b1305;
+      &:hover{background:#f3b45a;box-shadow:0 8px 24px rgb(233 162 59/.45)}}}
+
+  /* surfaces */
+  :is(.stats li,.job,.proj,.card,.certs li,.edu div){background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+  .stats li{padding:22px;box-shadow:var(--shadow);
+    b{display:block;font:800 2.3rem/1 "Bricolage Grotesque",sans-serif;color:var(--glacier)}
+    span{color:var(--muted);font-size:.95rem}}
+  .job{padding:26px 28px;border-inline-start:6px solid var(--glacier);
+    &.alt{border-inline-start-color:var(--pine)}
+    header{display:flex;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;align-items:baseline}
+    h3{font-size:1.45rem}
+    .when{font-weight:500;color:var(--glacier);font-size:.95rem}
+    .co{color:var(--muted);margin-block:2px 12px}
+    ul{padding-inline-start:20px}li{margin-block-end:7px}}
+  .proj{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;padding:34px;border:2px solid transparent;border-radius:18px;
+    background:linear-gradient(var(--surface),var(--surface)) padding-box,conic-gradient(from var(--angle),var(--glacier),var(--sun),var(--pine),var(--glacier)) border-box;
+    &:hover{animation:spin 4s linear infinite}
+    h3{font-size:1.9rem;margin-block-end:12px}
+    p{color:var(--muted);margin-block-end:12px}}
+  @container (max-width:720px){.proj{grid-template-columns:1fr;padding:24px}.flow li{margin-inline-start:calc(var(--i)*12px)!important}}
+  .flow{display:grid;list-style:none;align-self:center;
+    li{position:relative;background:var(--chip);border:2px solid var(--pine);border-radius:10px;padding:12px 18px;font:700 1rem "Bricolage Grotesque",sans-serif;margin-inline-start:calc(var(--i)*22px)}
+    li+li{margin-block-start:18px}
+    li+li::before{content:"";position:absolute;inset-inline-start:18px;inset-block-start:-20px;block-size:18px;inline-size:2px;background:var(--pine)}
+    small{display:block;font:400 .85rem "IBM Plex Sans",sans-serif;color:var(--muted)}}
+  .card{padding:22px;h3{font-size:1.15rem;margin-block-end:14px;color:var(--pine)}}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;
+    span{background:var(--chip);border-radius:99px;padding:4px 12px;font-size:.9rem;transition:opacity .2s,translate .2s}
+    &:has(span:hover) span:not(:hover){opacity:.4}
+    span:hover{translate:0 -2px}}
+  .certs li{padding:22px;transition:opacity .25s,filter .25s;
+    strong{display:block;font:700 1.15rem "Bricolage Grotesque",sans-serif}
+    span{color:var(--muted);font-size:.92rem}
+    &.main{border:0;color:#fff;background:linear-gradient(135deg,var(--night),#17496b);
+      span{color:#c3d3de}
+      &::before{content:"Salesforce certified";display:inline-block;margin-block-end:10px;padding:2px 10px;border-radius:99px;background:var(--sun);color:#1b1305;font-size:.8rem;font-weight:500}}}
+  .certs:has(li:hover) li:not(:hover){opacity:.65;filter:saturate(.5)}
+  .edu div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:18px 22px;
+    em{color:var(--glacier);font-style:normal;font-weight:500}
+    small{color:var(--muted);font-size:.95rem}}
+}
+
+@layer effects{
+  @keyframes ping{70%{box-shadow:0 0 0 9px rgb(94 224 160/0)}100%{box-shadow:0 0 0 0 rgb(94 224 160/0)}}
+  @keyframes spin{to{--angle:360deg}}
+  @keyframes rise{from{opacity:0;translate:0 18px}}
+  @keyframes reveal{from{opacity:0;translate:0 30px;scale:.98}}
+  @keyframes grow{to{scale:1 1}}
+  @keyframes drift{to{translate:0 36px}}
+
+  .progress{display:none}
+
+  @media (hover:hover){
+    :is(.job,.card,.stats li,.edu div){transition:translate .25s,box-shadow .25s,border-color .25s;
+      &:hover{translate:0 -4px;box-shadow:var(--shadow);border-color:color-mix(in oklab,var(--glacier) 45%,var(--line))}}}
+
+  @media (prefers-reduced-motion:no-preference){
+    .hero .wrap>*{animation:rise .8s ease-out both;
+      &:nth-child(2){animation-delay:.08s}&:nth-child(3){animation-delay:.16s}&:nth-child(4){animation-delay:.24s}&:nth-child(5){animation-delay:.32s}}
+    @supports (animation-timeline:view()){
+      .progress{display:block;position:fixed;inset:env(safe-area-inset-top,0px) 0 auto;block-size:3px;z-index:12;background:linear-gradient(90deg,var(--sun),var(--glacier));transform-origin:0 50%;scale:0 1;animation:grow linear both;animation-timeline:scroll(root)}
+      .peaks{animation:drift linear both;animation-timeline:scroll(root);animation-range:0 70vh}
+      :is(.job,.proj,.card,.certs li,.edu div){animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 35%}}
+  }
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.badge i{animation:none}}
+  @media (max-width:760px){.hero{padding-block-start:56px}.bar nav a{padding:6px 9px}.logo{display:none}}
+  @media print{.bar,.progress,.toggle{display:none}.hero{color:#000;background:none}.hero h1{color:#000;background:none}}
+}
