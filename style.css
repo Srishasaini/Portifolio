@@ -10,7 +10,8 @@
 .avatar-box{
   inline-size:clamp(130px,32vw,220px);   /* size of the div; shrinks on small screens */
   aspect-ratio:1 / 1;                     /* keeps it square, so the circle stays round */
-  margin:0 auto 24px;                     /* centres the div */
+  margin:0 auto 24px;  /* centres the div */
+  padding:20px;
   border-radius:50%;
   overflow:hidden;                        /* clips the image to the circle */
   border:4px solid var(--sun);
